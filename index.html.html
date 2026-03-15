@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Logic Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a0f;
+    --panel: #0a1520;
+    --panel2: #0d1c2e;
+    --accent: #00ffe7;
+    --accent2: #ff4d6d;
+    --accent3: #ffe600;
+    --blue: #1a8fff;
+    --green: #39ff14;
+    --text: #cfe8ff;
+    --muted: #4a7fa5;
+    --border: #1a3a5c;
+    --glow: 0 0 16px #00ffe7aa;
+    --glow2: 0 0 16px #ff4d6daa;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,231,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,231,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 1000;
+    background: rgba(5,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  .header-inner {
+    max-width: 1300px; margin: 0 auto;
+    display: flex; align-items: center; gap: 2rem;
+    height: 64px;
+  }
+  .logo {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900; font-size: 1.25rem;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    white-space: nowrap;
+    letter-spacing: 2px;
+  }
+  .logo span { color: var(--accent2); }
+  nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+  nav button {
+    background: none; border: none;
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 1px;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  nav button:hover, nav button.active {
+    color: var(--accent);
+    background: rgba(0,255,231,0.08);
+    text-shadow: 0 0 8px var(--accent);
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; z-index: 1;
+    min-height: 340px;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center;
+    padding: 4rem 2rem 3rem;
+    overflow: hidden;
+  }
+  #hero::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 30%, rgba(0,255,231,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 40px rgba(0,255,231,0.4);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .hero-title .highlight { color: var(--accent); }
+  .hero-sub {
+    font-size: 1.15rem; color: var(--muted);
+    letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 2.5rem;
+  }
+  .feature-pills {
+    display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center;
+  }
+  .pill {
+    background: rgba(0,255,231,0.07);
+    border: 1px solid rgba(0,255,231,0.25);
+    color: var(--accent);
+    padding: 0.45rem 1.2rem;
+    border-radius: 100px;
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pill:hover {
+    background: rgba(0,255,231,0.15);
+    box-shadow: var(--glow);
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    display: none; position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    animation: fadeIn 0.35s ease;
+  }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.6rem; font-weight: 700;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    margin-bottom: 0.4rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-title .num {
+    background: var(--accent); color: var(--bg);
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 900; flex-shrink: 0;
+  }
+  .section-desc {
+    color: var(--muted); font-size: 1rem; margin-bottom: 2rem;
+    letter-spacing: 0.5px; padding-left: 3rem;
+  }
+
+  /* ── CARDS / PANELS ── */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+  .card-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem; color: var(--accent);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  @media(max-width:768px){ .grid2,.grid3 { grid-template-columns:1fr; } }
+
+  /* ── INPUTS ── */
+  label { font-size: 0.85rem; color: var(--muted); display: block; margin-bottom: 0.4rem; letter-spacing: 1px; text-transform: uppercase; }
+  input, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-bottom: 1rem;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,255,231,0.15);
+  }
+  select option { background: var(--panel); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: linear-gradient(135deg, var(--accent), #00c9b1);
+    color: var(--bg);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 0.65rem 1.5rem;
+    border: none; border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 0 12px rgba(0,255,231,0.3);
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 0 24px rgba(0,255,231,0.5); }
+  .btn:active { transform: none; }
+  .btn-red {
+    background: linear-gradient(135deg, var(--accent2), #c0002a);
+    box-shadow: 0 0 12px rgba(255,77,109,0.3);
+  }
+  .btn-red:hover { box-shadow: 0 0 24px rgba(255,77,109,0.5); }
+  .btn-yellow {
+    background: linear-gradient(135deg, var(--accent3), #cc9900);
+    box-shadow: 0 0 12px rgba(255,230,0,0.3);
+  }
+  .btn-yellow:hover { box-shadow: 0 0 24px rgba(255,230,0,0.5); }
+  .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; }
+
+  /* ── OUTPUT BOX ── */
+  .output {
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    color: var(--accent);
+    min-height: 48px;
+    margin-top: 1rem;
+    box-shadow: inset 0 0 12px rgba(0,255,231,0.07);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .output.error { border-color: var(--accent2); color: var(--accent2); box-shadow: inset 0 0 12px rgba(255,77,109,0.07); }
+  .output-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 1rem; margin-bottom: 0.3rem; }
+
+  /* ── LOGIC GATES ── */
+  .gates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .gate-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .gate-card:hover, .gate-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 16px rgba(0,255,231,0.15);
+    background: rgba(0,255,231,0.05);
+  }
+  .gate-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem; color: #fff;
+    margin-bottom: 0.4rem;
+  }
+  .gate-symbol {
+    font-size: 2rem; margin-bottom: 0.5rem;
+  }
+  .gate-desc { font-size: 0.8rem; color: var(--muted); }
+
+  canvas#gateCanvas {
+    display: block;
+    width: 100%; max-width: 500px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 0 auto 1rem;
+  }
+
+  .inputs-row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  .toggle-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+  }
+  .toggle-btn label { margin: 0; }
+  .bit-toggle {
+    width: 60px; height: 36px;
+    background: var(--border);
+    border-radius: 18px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .bit-toggle::before {
+    content: '0';
+    position: absolute;
+    left: 4px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px;
+    background: var(--muted);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem; color: var(--bg);
+    transition: all 0.2s;
+    line-height: 24px; text-align: center;
+    font-weight: bold;
+  }
+  .bit-toggle:checked {
+    background: rgba(0,255,231,0.15);
+    border-color: var(--accent);
+  }
+  .bit-toggle:checked::before {
+    content: '1';
+    left: calc(100% - 28px);
+    background: var(--accent);
+  }
+
+  .truth-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+  }
+  .truth-table th, .truth-table td {
+    padding: 0.6rem 1rem;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .truth-table th {
+    background: rgba(0,255,231,0.08);
+    color: var(--accent);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+  }
+  .truth-table td { color: var(--text); }
+  .truth-table tr.current-row td { background: rgba(0,255,231,0.1); color: var(--accent); }
+  .one { color: var(--green) !important; font-weight: bold; }
+  .zero { color: var(--muted) !important; }
+
+  /* ── NUMBER CONVERSION ── */
+  .conv-result-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  @media(max-width:500px){ .conv-result-row { grid-template-columns:1fr; } }
+  .conv-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+  }
+  .conv-box-label {
+    font-size: 0.7rem; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .conv-box-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.05rem; color: var(--accent);
+    word-break: break-all;
+  }
+  .conv-box.highlight { border-color: var(--accent); box-shadow: 0 0 10px rgba(0,255,231,0.12); }
+
+  /* ── BOOLEAN ALGEBRA ── */
+  .bool-ops {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;
+  }
+  .op-btn {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .op-btn:hover {
+    border-color: var(--accent); color: var(--accent);
+    box-shadow: 0 0 8px rgba(0,255,231,0.2);
+  }
+  .law-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.2s;
+  }
+  .law-card:hover { border-color: var(--accent); }
+  .law-name { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.4rem; }
+  .law-expr {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem; color: var(--accent);
+  }
+  .law-expr .eq { color: var(--accent3); }
+
+  /* ── BINARY CODE CONVERSION ── */
+  .bcd-row { display: flex; flex-wrap:wrap; gap: 0.4rem; margin-top: 0.5rem; }
+  .nibble {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 0.7rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem; color: var(--accent);
+    text-align: center;
+  }
+  .nibble .nibble-label { font-size: 0.65rem; color: var(--muted); display: block; }
+
+  /* ── SOP/POS ── */
+  .minterm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+  .minterm-cell {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .minterm-cell .mindex {
+    font-size: 0.65rem; color: var(--muted); display: block;
+  }
+  .minterm-cell .mval {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem; font-weight: bold;
+  }
+  .minterm-cell.val0 { color: var(--muted); }
+  .minterm-cell.val1 { border-color: var(--accent); background: rgba(0,255,231,0.08); color: var(--accent); }
+  .minterm-cell.valX { border-color: var(--accent3); background: rgba(255,230,0,0.07); color: var(--accent3); }
+
+  .sop-result { color: var(--green); }
+  .pos-result { color: #a78bfa; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+  footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header>
+  <div class="header-inner">
+    <div class="logo">DLD<span>·</span>LAB</div>
+    <nav>
+      <button class="active" onclick="showSection('hero',this)">Home</button>
+      <button onclick="showSection('gates',this)">Logic Gates</button>
+      <button onclick="showSection('numconv',this)">Number Conv.</button>
+      <button onclick="showSection('boolean',this)">Boolean Algebra</button>
+      <button onclick="showSection('bincode',this)">Binary Codes</button>
+      <button onclick="showSection('soppos',this)">SOP / POS</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero" class="section active" style="max-width:100%;padding:4rem 2rem 3rem;">
+  <div class="hero-title">
+    <span class="highlight">Digital</span> Logic<br>Design
+  </div>
+  <div class="hero-sub">Interactive Learning Platform</div>
+  <div class="feature-pills">
+    <div class="pill" onclick="navTo('gates')">⚡ Logic Gates</div>
+    <div class="pill" onclick="navTo('numconv')">🔢 Number Conversion</div>
+    <div class="pill" onclick="navTo('boolean')">∧ Boolean Algebra</div>
+    <div class="pill" onclick="navTo('bincode')">📟 Binary Codes</div>
+    <div class="pill" onclick="navTo('soppos')">∑ SOP / POS</div>
+  </div>
+</section>
+
+<!-- ═══════════ 1. LOGIC GATES ═══════════ -->
+<section id="gates" class="section">
+  <div class="section-title"><span class="num">1</span>Logic Gates</div>
+  <div class="section-desc">Select a gate, toggle inputs, and see real-time output & truth table.</div>
+
+  <div class="gates-grid" id="gatesGrid"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Gate Simulator</div>
+      <canvas id="gateCanvas" width="460" height="180"></canvas>
+      <div class="inputs-row" id="inputsRow"></div>
+      <div class="output-label">Output</div>
+      <div class="output" id="gateOutput">—</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Truth Table</div>
+      <div id="truthTableContainer"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 2. NUMBER CONVERSION ═══════════ -->
+<section id="numconv" class="section">
+  <div class="section-title"><span class="num">2</span>Number Conversions</div>
+  <div class="section-desc">Convert between Binary, Octal, Decimal, and Hexadecimal instantly.</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Converter</div>
+      <label>Input Value</label>
+      <input type="text" id="numInput" placeholder="Enter number..." oninput="convertNumber()">
+      <label>Input Base</label>
+      <select id="numBase" onchange="convertNumber()">
+        <option value="2">Binary (Base 2)</option>
+        <option value="8">Octal (Base 8)</option>
+        <option value="10" selected>Decimal (Base 10)</option>
+        <option value="16">Hexadecimal (Base 16)</option>
+      </select>
+      <div class="conv-result-row">
+        <div class="conv-box" id="resBin"><div class="conv-box-label">Binary</div><div class="conv-box-value" id="vBin">—</div></div>
+        <div class="conv-box" id="resOct"><div class="conv-box-label">Octal</div><div class="conv-box-value" id="vOct">—</div></div>
+        <div class="conv-box" id="resDec"><div class="conv-box-label">Decimal</div><div class="conv-box-value" id="vDec">—</div></div>
+        <div class="conv-box" id="resHex"><div class="conv-box-label">Hexadecimal</div><div class="conv-box-value" id="vHex">—</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Step-by-Step Working</div>
+      <div class="output" id="numSteps" style="min-height:200px;font-size:0.85rem;line-height:1.8;">Enter a number to see steps…</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <div class="card-title">Quick Reference Table</div>
+    <div style="overflow-x:auto;">
+      <table class="truth-table" id="refTable"></table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 3. BOOLEAN ALGEBRA ═══════════ -->
+<section id="boolean" class="section">
+  <div class="section-title"><span class="num">3</span>Boolean Algebra</div>
+  <div class="section-desc">Evaluate Boolean expressions and explore algebraic laws.</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Expression Evaluator</div>
+      <label>Boolean Expression (use A,B,C; AND=*, OR=+, NOT=!, XOR=^)</label>
+      <div class="bool-ops">
+        <button class="op-btn" onclick="insertOp('AND')">AND</button>
+        <button class="op-btn" onclick="insertOp('OR')">OR</button>
+        <button class="op-btn" onclick="insertOp('NOT')">NOT</button>
+        <button class="op-btn" onclick="insertOp('XOR')">XOR</button>
+        <button class="op-btn" onclick="insertOp('NAND')">NAND</button>
+        <button class="op-btn" onclick="insertOp('NOR')">NOR</button>
+      </div>
+      <input type="text" id="boolExpr" value="A*B+!C" placeholder="e.g. A*B+!C">
+      <label>Variable Values</label>
+      <div style="display:flex;gap:1rem;margin-bottom:1rem;">
+        <div><label>A</label><select id="varA"><option>0</option><option>1</option></select></div>
+        <div><label>B</label><select id="varB"><option>0</option><option>1</option></select></div>
+        <div><label>C</label><select id="varC"><option>0</option><option>1</option></select></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="evalBool()">Evaluate</button>
+        <button class="btn btn-yellow" onclick="genBoolTruth()">Full Truth Table</button>
+      </div>
+      <div class="output-label">Result</div>
+      <div class="output" id="boolResult">—</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Full Truth Table</div>
+      <div id="boolTruthContainer" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <div class="card-title">Boolean Laws & Identities</div>
+    <div class="grid3" id="lawsContainer"></div>
+  </div>
+</section>
+
+<!-- ═══════════ 4. BINARY CODE CONVERSION ═══════════ -->
+<section id="bincode" class="section">
+  <div class="section-title"><span class="num">4</span>Binary Code Conversion</div>
+  <div class="section-desc">Convert between BCD, Gray Code, Excess-3, and ASCII.</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">BCD / Gray / Excess-3</div>
+      <label>Decimal Input (0–255)</label>
+      <input type="number" id="bcdInput" min="0" max="255" value="9" oninput="doBCD()">
+      <div class="btn-row"><button class="btn" onclick="doBCD()">Convert All</button></div>
+      <div class="output-label">Binary</div>
+      <div class="output" id="outBinary">—</div>
+      <div class="output-label">BCD (Binary Coded Decimal)</div>
+      <div class="output" id="outBCD">—</div>
+      <div class="bcd-row" id="bcdNibbles"></div>
+      <div class="output-label">Gray Code</div>
+      <div class="output" id="outGray">—</div>
+      <div class="output-label">Excess-3 Code</div>
+      <div class="output" id="outEx3">—</div>
+    </div>
+    <div class="card">
+      <div class="card-title">ASCII Converter</div>
+      <label>Text to ASCII</label>
+      <input type="text" id="asciiText" placeholder="Type text..." oninput="doASCII()">
+      <div class="output-label">ASCII (Decimal)</div>
+      <div class="output" id="asciiDec" style="font-size:0.85rem;">—</div>
+      <div class="output-label">ASCII (Binary)</div>
+      <div class="output" id="asciiBin" style="font-size:0.78rem;line-height:1.9;">—</div>
+      <div class="output-label">ASCII (Hex)</div>
+      <div class="output" id="asciiHex">—</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <div class="card-title">BCD & Gray Code Table (0–15)</div>
+    <div style="overflow-x:auto;"><table class="truth-table" id="bcdTable"></table></div>
+  </div>
+</section>
+
+<!-- ═══════════ 5. SOP / POS ═══════════ -->
+<section id="soppos" class="section">
+  <div class="section-title"><span class="num">5</span>SOP & POS Forms</div>
+  <div class="section-desc">Build canonical Sum of Products and Product of Sums expressions from minterms / maxterms.</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Minterm / Maxterm Selector</div>
+      <label>Number of Variables</label>
+      <select id="varCount" onchange="buildMinterms()">
+        <option value="2">2 Variables (A,B) — 4 minterms</option>
+        <option value="3" selected>3 Variables (A,B,C) — 8 minterms</option>
+        <option value="4">4 Variables (A,B,C,D) — 16 minterms</option>
+      </select>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.5rem;">Click cells to cycle: 0 → 1 → X (don't care)</div>
+      <div class="minterm-grid" id="mintermGrid"></div>
+      <div class="btn-row">
+        <button class="btn" onclick="calcSopPos()">Generate SOP & POS</button>
+        <button class="btn btn-red" onclick="resetMinterms()">Reset</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Canonical Forms</div>
+      <div class="output-label">Minterms (where f=1)</div>
+      <div class="output sop-result" id="mintermList">—</div>
+      <div class="output-label">Maxterms (where f=0)</div>
+      <div class="output pos-result" id="maxtermList">—</div>
+      <div class="output-label">SOP — Sum of Products (Σm)</div>
+      <div class="output sop-result" id="sopExpr" style="font-size:0.9rem;">—</div>
+      <div class="output-label">POS — Product of Sums (ΠM)</div>
+      <div class="output pos-result" id="posExpr" style="font-size:0.9rem;">—</div>
+      <div class="output-label">Short Notation</div>
+      <div class="output" id="shortNotation" style="font-size:0.85rem;">—</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <div class="card-title">SOP / POS Reference</div>
+    <div class="grid2">
+      <div>
+        <div class="law-card"><div class="law-name">Sum of Products (SOP)</div><div class="law-expr">f = <span class="eq">Σ</span> m(minterms) — AND terms ORed together</div></div>
+        <div class="law-card"><div class="law-name">Minterm</div><div class="law-expr">Product term where f = <span class="eq">1</span></div></div>
+        <div class="law-card"><div class="law-name">Don't Care (X)</div><div class="law-expr">Can be treated as 0 or 1 for simplification</div></div>
+      </div>
+      <div>
+        <div class="law-card"><div class="law-name">Product of Sums (POS)</div><div class="law-expr">f = <span class="eq">Π</span> M(maxterms) — OR terms ANDed together</div></div>
+        <div class="law-card"><div class="law-name">Maxterm</div><div class="law-expr">Sum term where f = <span class="eq">0</span></div></div>
+        <div class="law-card"><div class="law-name">Duality</div><div class="law-expr">SOP ↔ POS via De Morgan's theorem</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Digital Logic Design</span> Interactive Lab &nbsp;|&nbsp; Logic Gates · Number Conversion · Boolean Algebra · Binary Codes · SOP/POS
+</footer>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script>
+// ─────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+function navTo(id) {
+  showSection(id, null);
+  const navBtns = document.querySelectorAll('nav button');
+  const map = {gates:1,numconv:2,boolean:3,bincode:4,soppos:5};
+  if(map[id]) navBtns[map[id]].classList.add('active');
+  navBtns[0].classList.remove('active');
+}
+
+// ─────────────────────────────────────────
+// 1. LOGIC GATES
+// ─────────────────────────────────────────
+const GATES = [
+  {name:'AND',  symbol:'⊓', desc:'Output 1 only when ALL inputs are 1', inputs:2, fn: (a,b)=>a&b},
+  {name:'OR',   symbol:'⊔', desc:'Output 1 when ANY input is 1',        inputs:2, fn: (a,b)=>a|b},
+  {name:'NOT',  symbol:'¬',  desc:'Output is the complement of input',   inputs:1, fn: (a)=>a^1},
+  {name:'NAND', symbol:'⊼', desc:'NOT AND — complement of AND',          inputs:2, fn: (a,b)=>(a&b)^1},
+  {name:'NOR',  symbol:'⊽', desc:'NOT OR — complement of OR',            inputs:2, fn: (a,b)=>(a|b)^1},
+  {name:'XOR',  symbol:'⊕', desc:'Output 1 when inputs DIFFER',          inputs:2, fn: (a,b)=>a^b},
+  {name:'XNOR', symbol:'⊙', desc:'Output 1 when inputs are EQUAL',       inputs:2, fn: (a,b)=>(a^b)^1},
+  {name:'BUFFER',symbol:'▷',desc:'Passes input unchanged to output',     inputs:1, fn: (a)=>a},
+];
+let selGate = GATES[0];
+let gInputs = [0, 0];
+const gateColors = {'AND':'#00ffe7','OR':'#39ff14','NOT':'#ff4d6d','NAND':'#ff9f00','NOR':'#a78bfa','XOR':'#00cfff','XNOR':'#ff6eb4','BUFFER':'#ffe600'};
+
+function buildGateCards(){
+  const grid = document.getElementById('gatesGrid');
+  grid.innerHTML = '';
+  GATES.forEach((g,i) => {
+    const d = document.createElement('div');
+    d.className = 'gate-card' + (i===0?' selected':'');
+    d.innerHTML = `<div class="gate-symbol">${g.symbol}</div><div class="gate-name">${g.name}</div><div class="gate-desc">${g.desc}</div>`;
+    d.onclick = () => { selGate=g; gInputs=[0,0]; document.querySelectorAll('.gate-card').forEach(c=>c.classList.remove('selected')); d.classList.add('selected'); updateGate(); };
+    grid.appendChild(d);
+  });
+}
+
+function updateGate(){
+  buildInputsRow();
+  drawGate();
+  calcGateOutput();
+  buildTruthTable();
+}
+
+function buildInputsRow(){
+  const row = document.getElementById('inputsRow');
+  row.innerHTML = '';
+  const labels = ['A','B','C'];
+  for(let i=0;i<selGate.inputs;i++){
+    const wrap = document.createElement('div');
+    wrap.className = 'toggle-btn';
+    wrap.innerHTML = `<label>${labels[i]}</label><input type="checkbox" class="bit-toggle" ${gInputs[i]?'checked':''} onchange="gInputs[${i}]=this.checked?1:0;drawGate();calcGateOutput();">`;
+    row.appendChild(wrap);
+  }
+}
+
+function calcGateOutput(){
+  const out = selGate.inputs===1 ? selGate.fn(gInputs[0]) : selGate.fn(gInputs[0],gInputs[1]);
+  const el = document.getElementById('gateOutput');
+  el.textContent = `Output = ${out}  (${out?'HIGH / TRUE':'LOW / FALSE'})`;
+  el.style.color = out ? 'var(--green)' : 'var(--accent2)';
+  highlightTruthRow();
+}
+
+function buildTruthTable(){
+  const c = document.getElementById('truthTableContainer');
+  const vars = selGate.inputs===1?['A']:['A','B'];
+  let html = '<table class="truth-table"><thead><tr>';
+  vars.forEach(v => html+=`<th>${v}</th>`);
+  html+=`<th>${selGate.name}</th></tr></thead><tbody>`;
+  const rows = selGate.inputs===1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+  rows.forEach(r => {
+    const out = selGate.inputs===1?selGate.fn(r[0]):selGate.fn(r[0],r[1]);
+    html+=`<tr data-inputs="${r.join(',')}">`;
+    r.forEach(v => html+=`<td class="${v?'one':'zero'}">${v}</td>`);
+    html+=`<td class="${out?'one':'zero'}">${out}</td></tr>`;
+  });
+  html+='</tbody></table>';
+  c.innerHTML=html;
+  highlightTruthRow();
+}
+
+function highlightTruthRow(){
+  document.querySelectorAll('#truthTableContainer tr[data-inputs]').forEach(r=>{
+    r.classList.remove('current-row');
+    const ri = r.dataset.inputs.split(',').map(Number);
+    if(ri.every((v,i)=>v===gInputs[i])) r.classList.add('current-row');
+  });
+}
+
+// Draw gate symbol on canvas
+const gateShapes = {
+  AND: (ctx,cx,cy) => {
+    ctx.beginPath();
+    ctx.moveTo(cx-50,cy-35); ctx.lineTo(cx-50,cy+35);
+    ctx.lineTo(cx,cy+35);
+    ctx.arc(cx,cy,35,Math.PI/2,-Math.PI/2,true);
+    ctx.lineTo(cx-50,cy-35);
+    ctx.stroke();
+  },
+  OR: (ctx,cx,cy) => {
+    ctx.beginPath();
+    ctx.moveTo(cx-50,cy-35);
+    ctx.quadraticCurveTo(cx-20,cy-35,cx+35,cy);
+    ctx.quadraticCurveTo(cx-20,cy+35,cx-50,cy+35);
+    ctx.quadraticCurveTo(cx-30,cy,cx-50,cy-35);
+    ctx.stroke();
+  },
+  NOT: (ctx,cx,cy) => {
+    ctx.beginPath();
+    ctx.moveTo(cx-40,cy-30); ctx.lineTo(cx-40,cy+30); ctx.lineTo(cx+25,cy); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx+33,cy,8,0,Math.PI*2); ctx.stroke();
+  },
+  NAND: (ctx,cx,cy) => {
+    ctx.beginPath();
+    ctx.moveTo(cx-50,cy-35); ctx.lineTo(cx-50,cy+35);
+    ctx.lineTo(cx-5,cy+35);
+    ctx.arc(cx-5,cy,35,Math.PI/2,-Math.PI/2,true);
+    ctx.lineTo(cx-50,cy-35); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx+38,cy,8,0,Math.PI*2); ctx.stroke();
+  },
+  NOR: (ctx,cx,cy) => {
+    ctx.beginPath();
+    ctx.moveTo(cx-50,cy-35);
+    ctx.quadraticCurveTo(cx-20,cy-35,cx+25,cy);
+    ctx.quadraticCurveTo(cx-20,cy+35,cx-50,cy+35);
+    ctx.quadraticCurveTo(cx-30,cy,cx-50,cy-35); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx+33,cy,8,0,Math.PI*2); ctx.stroke();
+  },
+  XOR: (ctx,cx,cy) => {
+    ctx.beginPath();
+    ctx.moveTo(cx-45,cy-35);
+    ctx.quadraticCurveTo(cx-15,cy-35,cx+35,cy);
+    ctx.quadraticCurveTo(cx-15,cy+35,cx-45,cy+35);
+    ctx.quadraticCurveTo(cx-25,cy,cx-45,cy-35); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-55,cy-35); ctx.quadraticCurveTo(cx-35,cy,cx-55,cy+35); ctx.stroke();
+  },
+  XNOR: (ctx,cx,cy) => {
+    ctx.beginPath();
+    ctx.moveTo(cx-45,cy-35);
+    ctx.quadraticCurveTo(cx-15,cy-35,cx+25,cy);
+    ctx.quadraticCurveTo(cx-15,cy+35,cx-45,cy+35);
+    ctx.quadraticCurveTo(cx-25,cy,cx-45,cy-35); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-55,cy-35); ctx.quadraticCurveTo(cx-35,cy,cx-55,cy+35); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx+33,cy,8,0,Math.PI*2); ctx.stroke();
+  },
+  BUFFER: (ctx,cx,cy) => {
+    ctx.beginPath();
+    ctx.moveTo(cx-40,cy-30); ctx.lineTo(cx-40,cy+30); ctx.lineTo(cx+30,cy); ctx.closePath(); ctx.stroke();
+  },
+};
+
+function drawGate(){
+  const canvas = document.getElementById('gateCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const cx=230, cy=90;
+  const col = gateColors[selGate.name]||'#00ffe7';
+  const out = selGate.inputs===1?selGate.fn(gInputs[0]):selGate.fn(gInputs[0],gInputs[1]);
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2.5;
+  ctx.shadowBlur = 12; ctx.shadowColor = col;
+  const fn = gateShapes[selGate.name] || gateShapes['AND'];
+  fn(ctx,cx,cy);
+  ctx.shadowBlur=0;
+  // input wires
+  ctx.lineWidth=2; ctx.strokeStyle='#4a7fa5';
+  const inX = selGate.name==='NOT'||selGate.name==='BUFFER'?cx-40:cx-50;
+  if(selGate.inputs===1){
+    ctx.beginPath(); ctx.moveTo(cx-120,cy); ctx.lineTo(inX,cy);
+    ctx.strokeStyle=gInputs[0]?'#39ff14':'#4a7fa5'; ctx.stroke();
+    ctx.fillStyle=gInputs[0]?'#39ff14':'#4a7fa5';
+    ctx.font='bold 16px Share Tech Mono'; ctx.fillText('A='+gInputs[0], cx-160, cy+5);
+  } else {
+    ctx.beginPath(); ctx.moveTo(cx-120,cy-20); ctx.lineTo(inX,cy-20);
+    ctx.strokeStyle=gInputs[0]?'#39ff14':'#4a7fa5'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-120,cy+20); ctx.lineTo(inX,cy+20);
+    ctx.strokeStyle=gInputs[1]?'#39ff14':'#4a7fa5'; ctx.stroke();
+    ctx.font='bold 15px Share Tech Mono';
+    ctx.fillStyle=gInputs[0]?'#39ff14':'#4a7fa5'; ctx.fillText('A='+gInputs[0],cx-165,cy-15);
+    ctx.fillStyle=gInputs[1]?'#39ff14':'#4a7fa5'; ctx.fillText('B='+gInputs[1],cx-165,cy+25);
+  }
+  // output wire
+  const outX = selGate.name==='NOT'||selGate.name==='BUFFER'?cx+33:cx+46;
+  const hasBubble=['NOT','NAND','NOR','XNOR'].includes(selGate.name);
+  const wireStartX = hasBubble?outX+8:outX;
+  ctx.beginPath(); ctx.moveTo(wireStartX,cy); ctx.lineTo(wireStartX+80,cy);
+  ctx.strokeStyle=out?'#39ff14':'#4a7fa5'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle=out?'#39ff14':'#4a7fa5';
+  ctx.font='bold 15px Share Tech Mono';
+  ctx.fillText('Y='+out, wireStartX+82, cy+5);
+  // labels
+  ctx.fillStyle='#fff'; ctx.font='bold 14px Orbitron';
+  ctx.textAlign='center'; ctx.fillText(selGate.name,cx,cy+70);
+  ctx.textAlign='left';
+}
+
+// ─────────────────────────────────────────
+// 2. NUMBER CONVERSION
+// ─────────────────────────────────────────
+function convertNumber(){
+  const raw = document.getElementById('numInput').value.trim().toUpperCase();
+  const base = parseInt(document.getElementById('numBase').value);
+  const ids = {2:'resBin',8:'resOct',10:'resDec',16:'resHex'};
+  const vals = {2:'vBin',8:'vOct',10:'vDec',16:'vHex'};
+  const labels = {2:'Binary',8:'Octal',10:'Decimal',16:'Hexadecimal'};
+  Object.values(ids).forEach(id => document.getElementById(id).classList.remove('highlight'));
+  if(!raw){ Object.values(vals).forEach(id=>document.getElementById(id).textContent='—'); document.getElementById('numSteps').textContent='Enter a number…'; return; }
+  let dec;
+  try{ dec = parseInt(raw, base); } catch(e){ dec=NaN; }
+  if(isNaN(dec)){ document.getElementById('numSteps').textContent='⚠ Invalid input for selected base.'; return; }
+  document.getElementById('vBin').textContent = dec.toString(2);
+  document.getElementById('vOct').textContent = dec.toString(8);
+  document.getElementById('vDec').textContent = dec.toString(10);
+  document.getElementById('vHex').textContent = dec.toString(16).toUpperCase();
+  document.getElementById(ids[base]).classList.add('highlight');
+  // Steps
+  let steps = `Input: ${raw} (Base-${base})\nDecimal Value: ${dec}\n\n`;
+  const targets = [2,8,10,16].filter(b=>b!==base);
+  targets.forEach(b => {
+    const name = labels[b];
+    const result = dec.toString(b).toUpperCase();
+    steps += `── ${name} ──\n`;
+    if(b===2){
+      let n=dec, rem=[], qts=[];
+      if(n===0){steps+='0 → Binary: 0\n\n';return;}
+      while(n>0){rem.unshift(n%2);qts.push(`${n} ÷ 2 = ${Math.floor(n/2)} R${n%2}`);n=Math.floor(n/2);}
+      steps+=qts.join('\n')+`\nBinary = ${rem.join('')}\n\n`;
+    } else if(b===8){
+      let n=dec,rem=[],qts=[];
+      if(n===0){steps+='0 → Octal: 0\n\n';return;}
+      while(n>0){rem.unshift(n%8);qts.push(`${n} ÷ 8 = ${Math.floor(n/8)} R${n%8}`);n=Math.floor(n/8);}
+      steps+=qts.join('\n')+`\nOctal = ${rem.join('')}\n\n`;
+    } else if(b===16){
+      let n=dec,rem=[],qts=[];
+      if(n===0){steps+='0 → Hex: 0\n\n';return;}
+      while(n>0){const r=n%16;rem.unshift('0123456789ABCDEF'[r]);qts.push(`${n} ÷ 16 = ${Math.floor(n/16)} R${'0123456789ABCDEF'[r]}`);n=Math.floor(n/16);}
+      steps+=qts.join('\n')+`\nHex = ${rem.join('')}\n\n`;
+    } else {
+      steps+=`= ${result}\n\n`;
+    }
+  });
+  document.getElementById('numSteps').textContent = steps.trim();
+}
+
+function buildRefTable(){
+  const t=document.getElementById('refTable');
+  let h='<thead><tr><th>Dec</th><th>Bin</th><th>Oct</th><th>Hex</th></tr></thead><tbody>';
+  for(let i=0;i<=15;i++){
+    h+=`<tr><td>${i}</td><td>${i.toString(2).padStart(4,'0')}</td><td>${i.toString(8)}</td><td>${i.toString(16).toUpperCase()}</td></tr>`;
+  }
+  t.innerHTML=h+'</tbody>';
+}
+
+// ─────────────────────────────────────────
+// 3. BOOLEAN ALGEBRA
+// ─────────────────────────────────────────
+function insertOp(op){
+  const el=document.getElementById('boolExpr');
+  const ops={AND:'*',OR:'+',NOT:'!',XOR:'^',NAND:'!($.)',NOR:'!($.)'};
+  const m={AND:'*',OR:'+',NOT:'!',XOR:'^',NAND:'NAND',NOR:'NOR'};
+  const ins={AND:'*',OR:'+',NOT:'!',XOR:'^',NAND:'*',NOR:'+'};
+  el.value+=ins[op]||'';
+  el.focus();
+}
+
+function safeBool(expr,A,B,C){
+  let e=expr.replace(/NAND/gi,'NAND').replace(/NOR/gi,'NOR');
+  e=e.replace(/!([ABC01])/g,'(1-$1)');
+  e=e.replace(/\*/g,'&').replace(/\+/g,'|').replace(/\^/g,'^');
+  try{
+    let r=Function('A','B','C','return ('+e+')&1')(A,B,C);
+    return r;
+  }catch(err){return null;}
+}
+
+function evalBool(){
+  const expr=document.getElementById('boolExpr').value;
+  const A=parseInt(document.getElementById('varA').value);
+  const B=parseInt(document.getElementById('varB').value);
+  const C=parseInt(document.getElementById('varC').value);
+  const r=safeBool(expr,A,B,C);
+  const el=document.getElementById('boolResult');
+  if(r===null){el.textContent='⚠ Invalid expression'; el.className='output error';}
+  else{el.textContent=`${expr}  =  ${r}  (A=${A}, B=${B}, C=${C})`;el.className='output';el.style.color=r?'var(--green)':'var(--accent2)';}
+}
+
+function genBoolTruth(){
+  const expr=document.getElementById('boolExpr').value;
+  const c=document.getElementById('boolTruthContainer');
+  let html='<table class="truth-table"><thead><tr><th>A</th><th>B</th><th>C</th><th>f(A,B,C)</th></tr></thead><tbody>';
+  for(let i=0;i<8;i++){
+    const A=(i>>2)&1,B=(i>>1)&1,Cv=i&1;
+    const r=safeBool(expr,A,B,Cv);
+    html+=`<tr><td class="${A?'one':'zero'}">${A}</td><td class="${B?'one':'zero'}">${B}</td><td class="${Cv?'one':'zero'}">${Cv}</td><td class="${r?'one':'zero'}">${r===null?'?':r}</td></tr>`;
+  }
+  c.innerHTML=html+'</tbody></table>';
+}
+
+function buildLaws(){
+  const laws=[
+    {name:'Identity Law',expr:'A + 0 <span class="eq">=</span> A'},
+    {name:'Identity Law',expr:'A · 1 <span class="eq">=</span> A'},
+    {name:'Null Law',expr:'A + 1 <span class="eq">=</span> 1'},
+    {name:'Null Law',expr:'A · 0 <span class="eq">=</span> 0'},
+    {name:'Idempotent',expr:'A + A <span class="eq">=</span> A'},
+    {name:'Idempotent',expr:'A · A <span class="eq">=</span> A'},
+    {name:'Complement',expr:'A + A\' <span class="eq">=</span> 1'},
+    {name:'Complement',expr:'A · A\' <span class="eq">=</span> 0'},
+    {name:'Double Negation',expr:'(A\')\'  <span class="eq">=</span> A'},
+    {name:'Commutative',expr:'A + B <span class="eq">=</span> B + A'},
+    {name:'Commutative',expr:'A · B <span class="eq">=</span> B · A'},
+    {name:'Associative',expr:'(A+B)+C <span class="eq">=</span> A+(B+C)'},
+    {name:'Distributive',expr:'A(B+C) <span class="eq">=</span> AB+AC'},
+    {name:"De Morgan's",expr:'(A+B)\' <span class="eq">=</span> A\'·B\''},
+    {name:"De Morgan's",expr:'(A·B)\' <span class="eq">=</span> A\'+B\''},
+    {name:'Absorption',expr:'A + AB <span class="eq">=</span> A'},
+    {name:'Absorption',expr:'A(A+B) <span class="eq">=</span> A'},
+    {name:'Consensus',expr:'AB+A\'C+BC <span class="eq">=</span> AB+A\'C'},
+  ];
+  const c=document.getElementById('lawsContainer');
+  c.innerHTML=laws.map(l=>`<div class="law-card"><div class="law-name">${l.name}</div><div class="law-expr">${l.expr}</div></div>`).join('');
+}
+
+// ─────────────────────────────────────────
+// 4. BINARY CODE CONVERSION
+// ─────────────────────────────────────────
+function toGray(n){ return n^(n>>1); }
+function grayBin(n){ return toGray(n).toString(2).padStart(Math.max(4,n.toString(2).length),'0'); }
+function toBCD(n){
+  const s=n.toString();
+  return s.split('').map(d=>(parseInt(d)).toString(2).padStart(4,'0')).join(' ');
+}
+function toEx3(n){
+  const s=n.toString();
+  return s.split('').map(d=>(parseInt(d)+3).toString(2).padStart(4,'0')).join(' ');
+}
+function doBCD(){
+  const n=parseInt(document.getElementById('bcdInput').value)||0;
+  const clamped=Math.max(0,Math.min(255,n));
+  document.getElementById('outBinary').textContent=clamped.toString(2).padStart(8,'0');
+  document.getElementById('outBCD').textContent=toBCD(clamped);
+  document.getElementById('outGray').textContent=grayBin(clamped);
+  document.getElementById('outEx3').textContent=toEx3(clamped);
+  // nibbles
+  const nibbles=document.getElementById('bcdNibbles');
+  const bcdStr=toBCD(clamped);
+  nibbles.innerHTML=clamped.toString().split('').map((d,i)=>`<div class="nibble"><span class="nibble-label">digit ${d}</span>${toBCD(parseInt(d)).replace(/ /g,'')}</div>`).join('');
+}
+function doASCII(){
+  const t=document.getElementById('asciiText').value;
+  if(!t){document.getElementById('asciiDec').textContent='—';document.getElementById('asciiBin').textContent='—';document.getElementById('asciiHex').textContent='—';return;}
+  const codes=[...t].map(c=>c.charCodeAt(0));
+  document.getElementById('asciiDec').textContent=codes.join('  ');
+  document.getElementById('asciiBin').textContent=[...t].map(c=>`${c}:${c.charCodeAt(0).toString(2).padStart(8,'0')}`).join('   ');
+  document.getElementById('asciiHex').textContent=codes.map(c=>c.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+}
+function buildBCDTable(){
+  let h='<thead><tr><th>Dec</th><th>Binary</th><th>BCD</th><th>Gray</th><th>Excess-3</th></tr></thead><tbody>';
+  for(let i=0;i<=15;i++){
+    h+=`<tr><td>${i}</td><td>${i.toString(2).padStart(4,'0')}</td><td>${toBCD(i)}</td><td>${grayBin(i)}</td><td>${toEx3(i)}</td></tr>`;
+  }
+  document.getElementById('bcdTable').innerHTML=h+'</tbody>';
+}
+
+// ─────────────────────────────────────────
+// 5. SOP / POS
+// ─────────────────────────────────────────
+let mintermValues=[];
+let varN=3;
+function buildMinterms(){
+  varN=parseInt(document.getElementById('varCount').value);
+  const count=Math.pow(2,varN);
+  mintermValues=new Array(count).fill(0);
+  renderMintermGrid();
+  clearResults();
+}
+function renderMintermGrid(){
+  const g=document.getElementById('mintermGrid');
+  const count=Math.pow(2,varN);
+  g.innerHTML='';
+  for(let i=0;i<count;i++){
+    const c=document.createElement('div');
+    c.className='minterm-cell val'+mintermValues[i];
+    c.innerHTML=`<span class="mindex">m${i}</span><span class="mval">${mintermValues[i]===2?'X':mintermValues[i]}</span>`;
+    c.onclick=()=>{mintermValues[i]=(mintermValues[i]+1)%3;renderMintermGrid();};
+    g.appendChild(c);
+  }
+}
+function resetMinterms(){ buildMinterms(); }
+function clearResults(){
+  ['mintermList','maxtermList','sopExpr','posExpr','shortNotation'].forEach(id=>document.getElementById(id).textContent='—');
+}
+const varNames=['A','B','C','D'];
+function getMintermTerm(idx,nv){
+  const bits=idx.toString(2).padStart(nv,'0').split('');
+  return bits.map((b,i)=>b==='1'?varNames[i]:varNames[i]+"'").join('');
+}
+function getMaxtermTerm(idx,nv){
+  const bits=idx.toString(2).padStart(nv,'0').split('');
+  return '('+bits.map((b,i)=>b==='0'?varNames[i]:varNames[i]+"'").join('+')+')';
+}
+function calcSopPos(){
+  const ones=[],zeros=[],dcs=[];
+  mintermValues.forEach((v,i)=>{if(v===1)ones.push(i);else if(v===0)zeros.push(i);else dcs.push(i);});
+  document.getElementById('mintermList').textContent=ones.length?'m('+ones.join(',')+')':'∅ (no minterms)';
+  document.getElementById('maxtermList').textContent=zeros.length?'M('+zeros.join(',')+')':'∅ (no maxterms)';
+  if(!ones.length&&!dcs.length){document.getElementById('sopExpr').textContent='f = 0';document.getElementById('posExpr').textContent='f = 0';}
+  else if(!zeros.length&&!dcs.length){document.getElementById('sopExpr').textContent='f = 1';document.getElementById('posExpr').textContent='f = 1';}
+  else{
+    const sop=ones.map(i=>getMintermTerm(i,varN)).join(' + ');
+    document.getElementById('sopExpr').textContent='f = '+sop;
+    const pos=zeros.map(i=>getMaxtermTerm(i,varN)).join(' · ');
+    document.getElementById('posExpr').textContent='f = '+pos;
+  }
+  let short='SOP: f('+varNames.slice(0,varN).join(',')+')\n  Σm('+ones.join(',')+')'+(dcs.length?'  + d('+dcs.join(',')+')':'')+'\n\nPOS: f('+varNames.slice(0,varN).join(',')+')\n  ΠM('+zeros.join(',')+')'+(dcs.length?'  · d('+dcs.join(',')+')':'');
+  document.getElementById('shortNotation').textContent=short;
+}
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+buildGateCards();
+updateGate();
+buildRefTable();
+buildLaws();
+buildBCDTable();
+doBCD();
+buildMinterms();
+</script>
+</body>
+</html>
